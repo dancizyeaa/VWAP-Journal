@@ -128,6 +128,15 @@ button.gold{background:#d9a520;border-color:#d9a520;color:#1b1503;font-weight:60
 .tax-trigger.is-placeholder #tax-label{color:var(--mut)}
 #entry-fib option{color:var(--ink)}
 #entry-fib option[value=""]{color:var(--mut)}
+.trade-selectors .tax-trigger,.trade-selectors #entry-fib{height:44px;min-height:44px;padding-block:0;box-sizing:border-box}
+#form:has(.tax){margin-top:3vh;margin-bottom:auto;max-height:94vh}
+.trade-selectors .tax-menu{position:static;margin-top:5px}
+.trade-selectors>.tax-preview{position:static;grid-column:1/-1;justify-self:center;width:100%;margin:0;padding:6px;box-sizing:border-box}
+.trade-selectors>.tax-preview[hidden]{display:none}
+.trade-selectors>.tax-preview img{display:block;margin:0 auto;width:100%;height:auto;max-height:520px;object-fit:contain}
+:root{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2368737f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E")}
+select{appearance:none;-webkit-appearance:none;padding-right:32px;background:var(--card) var(--chev) no-repeat right 12px center/12px 8px}
+.tax-trigger .chev{flex:none;width:12px;height:8px;margin-left:8px;background:var(--chev) center/contain no-repeat}
 </style>
 </head>
 <body>
@@ -179,14 +188,14 @@ Saving is not available in this browser. Download a backup.|A mentés nem elérh
 Could not save (storage may be full).|Nem sikerült menteni (lehet, hogy betelt a tárhely).
 Saved data could not be loaded, so nothing is being saved right now.|A mentett adatokat nem sikerült betölteni, ezért most nem mentek semmit.
 The total profit and loss of all trades. Payouts are not included.|Az összes trade nyeresége és vesztesége összeadva. A payout nincs benne.
-The share of winning trades among winners and losers. Breakeven trades do not count.|A nyerő tradek aránya a nyerő és vesztő tradek között. A breakeven nem számít bele.
+The share of winning trades among winners and losers.|A nyerő tradek aránya a nyerő és vesztő tradek között.
 Gross profit divided by gross loss. Above 1 means you are profitable.|Az összes nyereség osztva az összes veszteséggel. 1 fölött nyereséges vagy.
 The average profit of winning trades.|A nyertes tradek átlagos nyeresége.
 The average loss of losing trades.|A vesztes tradek átlagos vesztesége.
 The number of trades on the selected accounts.|A kiválasztott accountok tradejeinek száma.
 Cumulative P&L trade by trade. To zoom, drag across a section or scroll over the curve. A gold dot marks a payout.|Az összesített P&L tradeenként. Nagyítás: jelölj ki egy részt húzással, vagy görgess a görbén. Az arany pont payoutot jelöl.
-P&L and trade count of your longest run of wins in a row. Breakeven trades do not break it.|A leghosszabb nyerő sorozat P&L-je és tradeszáma. A breakeven nem szakítja meg.
-P&L and trade count of your longest run of losses in a row. Breakeven trades do not break it.|A leghosszabb vesztő sorozat P&L-je és tradeszáma. A breakeven nem szakítja meg.
+P&L and trade count of your longest run of wins in a row.|A leghosszabb nyerő sorozat P&L-je és tradeszáma.
+P&L and trade count of your longest run of losses in a row.|A leghosszabb vesztő sorozat P&L-je és tradeszáma.
 How much you won or lost on each weekday. Hover over a bar for details.|Melyik napon mennyit nyertél vagy vesztettél. Vidd az egeret egy oszlopra a részletekért.
 P&L by the hour the trade was opened. Hover over a bar for details.|A P&L a trade nyitásának órája szerint. Vidd az egeret egy oszlopra a részletekért.
 How long you held trades, based on open and close time, to the minute. Only trades with both times count.|Mennyi ideig tartottad nyitva a tradeket, perc pontossággal. Csak a nyitó és záró idővel rendelkezők számítanak.
@@ -486,13 +495,13 @@ const icon=k=>`<svg class="i" viewBox="0 0 24 24">${I[k]}</svg>`;
 const btn=(d,id,k,n)=>`<button class="ic" data-do="${d}" data-id="${id}" aria-label="${n}" title="${n}">${icon(k)}</button>`;
 const tot=a=>a.reduce((s,x)=>s+x,0),sign=n=>(n>0?'+':'')+money(n);
 const INFO={'Net P&L':'The total profit and loss of all trades. Payouts are not included.',
-'Win rate':'The share of winning trades among winners and losers. Breakeven trades do not count.',
+'Win rate':'The share of winning trades among winners and losers.',
 'Profit factor':'Gross profit divided by gross loss. Above 1 means you are profitable.',
 'Avg win':'The average profit of winning trades.','Avg loss':'The average loss of losing trades.',
 'Number of trades':'The number of trades on the selected accounts.',
 'Equity curve':'Cumulative P&L trade by trade. To zoom, drag across a section or scroll over the curve. A gold dot marks a payout.',
-'Longest win streak':'P&L and trade count of your longest run of wins in a row. Breakeven trades do not break it.',
-'Longest lose streak':'P&L and trade count of your longest run of losses in a row. Breakeven trades do not break it.',
+'Longest win streak':'P&L and trade count of your longest run of wins in a row.',
+'Longest lose streak':'P&L and trade count of your longest run of losses in a row.',
 'Drawdown curve':'How far the cumulative P&L is below its highest point so far, trade by trade. Payouts are not included.',
 'By weekday':'How much you won or lost on each weekday. Hover over a bar for details.',
 'By opening hour':'P&L by the hour the trade was opened. Hover over a bar for details.',
@@ -634,7 +643,7 @@ function grpForm(g={}){
 const targets=sel=>S.grp.map(g=>`<option value="g${g.id}" ${sel==='g'+g.id?'selected':''}>Group: ${esc(g.name)}</option>`).join('')+S.acc.map(a=>`<option value="a${a.id}" ${sel==='a'+a.id?'selected':''}>${esc(a.name)}</option>`).join('');
 const idsOf=v=>v[0]==='g'?S.grp.find(g=>'g'+g.id===v).ids:[v.slice(1)];
 const chips=(x,set)=>groupOf(x)?`<span class="chips"><span class="tag grp">GROUP - ${esc(groupOf(x).name)}</span></span>`:`<span class="chips">${x.fills.filter(f=>set.includes(f.a)).map(f=>{const a=S.acc.find(a=>a.id===f.a)||{},t=a.type==='FUNDED'?'FUNDED':'EVAL';return `<span class="tag ${t}" title="${esc(a.name)}">${esc(a.firm||a.name)} · ${t}</span>`}).join('')}</span>`;
-const side=s=>{const k=['Long','Short'].includes(s)?s:'Breakeven';return `<span class="side ${k}">${{Long:'↗',Short:'↘',Breakeven:'→'}[k]} ${k.toUpperCase()}</span>`};
+const side=s=>{const k=s;if(k!=='Long'&&k!=='Short')return '<span></span>';return `<span class="side ${k}">${{Long:'↗',Short:'↘'}[k]} ${k.toUpperCase()}</span>`};
 function periodTable(title,rows,set,groups){
   return `<div class="box"><strong>${title}</strong><table class="tbl"><tr><th></th><th>P&L</th><th>Trade</th><th>WR%</th></tr>${groups.map(([n,f])=>{const v=rows.filter(f).map(t=>sum(t,set)),w=v.filter(x=>x>0).length,l=v.filter(x=>x<0).length;return `<tr><td>${n}</td><td class="${cls(tot(v))}">${v.length?sign(tot(v)):'–'}</td><td>${v.length}</td><td>${w+l?Math.round(w/(w+l)*100)+'%':'–'}</td></tr>`}).join('')}</table></div>`;
 }
@@ -725,7 +734,7 @@ const taxImages=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABI0AAARXCAIAAADy
 const taxEnglish=['Red Inner Bounce Long Any','Line Bounce Long Any','Red Inner Bounce Long Solo','Red Outer Bounce Long Solo','Green Inner Bounce Short Any','Line Bounce Short Any','Green Inner Bounce Short Solo','Green Outer Bounce Short Solo'];
 const taxDisplay=n=>lang==='en'?(n==='Egyéb'?'Other':taxEnglish[taxNames.indexOf(n)]||n):n;
 Object.assign(HU,{'Shared links':'Megosztott linkek','Refresh':'Frissítés','No shared links yet.':'Még nincsenek megosztott linkek.','Loading shared links…':'Linkek betöltése…','Could not load shared links.':'A linkeket nem sikerült betölteni.','Delete shared link?':'Törlöd a megosztott linket?','This link will no longer open the shared dashboard.':'A link ezután nem nyitja meg a megosztott dashboardot.','Shared link deleted.':'A link törölve.','Could not delete the link.':'A linket nem sikerült törölni.','Select Tax':'Tax kiválasztása','Other':'Egyéb','Activate':'Aktiválás','Deactivate':'Deaktiválás','Active':'Aktív','Inactive':'Inaktív'});
-const taxMatches=(name,side)=>name==='Egyéb'||side==='Breakeven'?true:side==='Long'?name.includes(' Long '):side==='Short'?name.includes(' Short '):false;
+const taxMatches=(name,side)=>name==='Egyéb'?true:side==='Long'?name.includes(' Long '):side==='Short'?name.includes(' Short '):false;
 function updateTax(side){
  const menu=$('.tax-menu');if(!menu)return;
  const value=$('#tax-value').value;
@@ -734,7 +743,7 @@ function updateTax(side){
  $('.tax-preview').hidden=true;menu.hidden=true;$('.tax-trigger').setAttribute('aria-expanded','false');
 }
 function taxField(value,side,display=taxDisplay){
- return `<div class="tax"><input type="hidden" id="tax-value" value="${esc(value)}"><button type="button" class="tax-trigger${value?'':' is-placeholder'}" data-do="tax-open" aria-expanded="false"><span id="tax-label">${esc(value?display(value):display===taxDisplay?'Select Tax':'Tax kiválasztása')}</span><span aria-hidden="true">⌄</span></button><div class="tax-menu" hidden role="listbox" aria-label="Tax">${taxNames.map((n,i)=>taxMatches(n,side)?`<button type="button" class="tax-option" role="option" aria-selected="${value===n}" data-tax="${i}">${esc(display(n))}</button>`:'').join('')}<button type="button" class="tax-option" role="option" data-tax-other>${display("Egyéb")}</button></div></div>`;
+ return `<div class="tax"><input type="hidden" id="tax-value" value="${esc(value)}"><button type="button" class="tax-trigger${value?'':' is-placeholder'}" data-do="tax-open" aria-expanded="false"><span id="tax-label">${esc(value?display(value):display===taxDisplay?'Select Tax':'Tax kiválasztása')}</span><span class="chev" aria-hidden="true"></span></button><div class="tax-menu" hidden role="listbox" aria-label="Tax">${taxNames.map((n,i)=>taxMatches(n,side)?`<button type="button" class="tax-option" role="option" aria-selected="${value===n}" data-tax="${i}">${esc(display(n))}</button>`:'').join('')}<button type="button" class="tax-option" role="option" data-tax-other>${display("Egyéb")}</button></div></div>`;
 }
 const foot=(d,n)=>`<div class="row"><span class="r"></span><button data-do="close">Cancel</button><button class="main" data-do="${d}">${n}</button></div><p class="down" id="err"></p>`;
 const show=html=>{$('#form').innerHTML=html;if(!$('#form').open)$('#form').showModal()};
@@ -762,11 +771,11 @@ function tradeForm(id){
   if(!S.acc.length)return say('Add an account first.');
   edit=id||null;const t=S.tr.find(x=>x.id===id)||{};imgs=[...(t.imgs||[])];
   show(`<h2>${id?'Edit trade':'New trade'}</h2><div class="row">${field('td','Date',t.date||new Date().toLocaleDateString('sv'),'date')}${field('to1','Open',t.open,'text','inputmode="numeric" placeholder="09 36" maxlength="5"')}${field('tc','Close',t.close,'text','inputmode="numeric" placeholder="09 52" maxlength="5"')}</div>
-  <div class="row">${field('ts','Instrument',t.sym??'MNQ','text')}${field('tq','Contracts',t.qty||'','number','min="1"')}<label>Direction<select id="tx">${['Long','Short','Breakeven'].map(s=>`<option ${t.side===s?'selected':''}>${s}</option>`).join('')}</select></label>
+  <div class="row">${field('ts','Instrument',t.sym??'MNQ','text')}${field('tq','Contracts',t.qty||'','number','min="1"')}<label>Direction<select id="tx">${['Long','Short'].map(s=>`<option ${t.side===s?'selected':''}>${s}</option>`).join('')}</select></label>
   ${id?'':`<label>Add to<select id="to">${targets(filter)}</select></label>`}</div>
   <div class="row" id="fills"></div><div class="trade-selectors">${taxField(t.tax||'',t.side||'Long')}
-  <div class="selector-right"><div class="tax-preview" hidden><img alt="Tax preview"></div>
-  <select id="entry-fib" aria-label="Entry Fib"><option value="">Entry Fib</option>${['1','0.71','0.62','0.5'].map(v=>`<option value="${v}" ${String(t.entryFib||'')===v?'selected':''}>${v}</option>`).join('')}</select></div></div><div style="margin:10px 0"><textarea id="tn" aria-label="Note" placeholder="Note">${esc(t.note)}</textarea></div>
+  <div class="selector-right">
+  <select id="entry-fib" aria-label="Entry Fib"><option value="">Entry Fib</option>${['1','0.71','0.62','0.5'].map(v=>`<option value="${v}" ${String(t.entryFib||'')===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="tax-preview" hidden><img alt="Tax preview"></div></div><div style="margin:10px 0"><textarea id="tn" aria-label="Note" placeholder="Note">${esc(t.note)}</textarea></div>
   <label>Images (or Ctrl+V)<input id="ti" type="file" accept="image/*" multiple></label><div class="thumbs" id="prev"></div>${foot('savetr','Save trade')}`);
   fills();prev();
 }
@@ -782,7 +791,7 @@ function importCSV(text,accs,extra={}){
     x.v+=v;x.q+=+r[col('qty')];if((b<s?b:s)<x.o)x.o=b<s?b:s;if((b<s?s:b)>x.c)x.c=b<s?s:b});
   const have=new Set(S.tr.flatMap(t=>t.fills.map(f=>t.src+'|'+f.a)));let n=0;
   Object.values(g).forEach(x=>{const src=x.k+x.o;const to=accs.filter(a=>!have.has(src+'|'+a));if(!to.length)return;n++;const v=Math.round(x.v*100)/100;
-    S.tr.push({...extra,id:uid()+n.toString(36),src,date:x.o.slice(0,10),open:x.o.slice(11,16),close:x.c.slice(11,16),sym:x.sym,side:v===0?'Breakeven':x.long?'Long':'Short',qty:x.q,note:'',imgs:[],fills:to.map(a=>({a,pnl:v}))})});
+    S.tr.push({...extra,id:uid()+n.toString(36),src,date:x.o.slice(0,10),open:x.o.slice(11,16),close:x.c.slice(11,16),sym:x.sym,side:x.long?'Long':'Short',qty:x.q,note:'',imgs:[],fills:to.map(a=>({a,pnl:v}))})});
   return n;
 }
 function fills(){
