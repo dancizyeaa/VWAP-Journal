@@ -116,13 +116,18 @@ button.gold{background:#d9a520;border-color:#d9a520;color:#1b1503;font-weight:60
 .tax-preview img{display:block;width:100%;max-height:430px;object-fit:contain;border-radius:5px}
 @media(max-width:480px){.tax-menu{width:100%}.tax-preview{position:relative;top:auto;width:100%}}
  .trade-selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;align-items:start}
-.trade-selectors .tax{position:static;margin:0;min-width:0}
-.trade-selectors .tax-menu{width:100%;max-height:420px}
+.trade-selectors .tax{position:relative;margin:0;min-width:0;width:100%}
+.trade-selectors .tax-trigger{width:100%;min-height:42px;box-sizing:border-box}
+.trade-selectors .tax-menu{position:absolute;z-index:30;top:calc(100% + 5px);left:0;width:100%;max-height:290px;box-sizing:border-box;overflow:auto}
 .trade-selectors .tax-option{overflow-wrap:anywhere}
-.selector-right{display:flex;flex-direction:column;gap:8px;min-width:0}
-.selector-right .tax-preview{position:static;width:100%;margin:0;padding:5px;box-shadow:none}
-.selector-right .tax-preview img{width:100%;height:auto;max-height:420px;object-fit:contain}
-.selector-right select{width:100%}
+.selector-right{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.selector-right .tax-preview{position:absolute;z-index:40;top:calc(100% + 5px);right:0;width:100%;max-height:300px;overflow:auto;margin:0;padding:5px;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:9px;box-shadow:0 4px 16px #0003}
+.selector-right .tax-preview img{display:block;width:100%;height:auto;max-height:280px;object-fit:contain}
+.selector-right select{width:100%;min-height:42px;box-sizing:border-box}
+.tax-trigger.is-placeholder,#entry-fib:has(option:checked[value=""]){color:var(--mut)}
+.tax-trigger.is-placeholder #tax-label{color:var(--mut)}
+#entry-fib option{color:var(--ink)}
+#entry-fib option[value=""]{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -729,7 +734,7 @@ function updateTax(side){
  $('.tax-preview').hidden=true;menu.hidden=true;$('.tax-trigger').setAttribute('aria-expanded','false');
 }
 function taxField(value,side,display=taxDisplay){
- return `<div class="tax"><input type="hidden" id="tax-value" value="${esc(value)}"><button type="button" class="tax-trigger" data-do="tax-open" aria-expanded="false"><span id="tax-label">${esc(value?display(value):display===taxDisplay?'Select Tax':'Tax kiválasztása')}</span><span aria-hidden="true">⌄</span></button><div class="tax-menu" hidden role="listbox" aria-label="Tax">${taxNames.map((n,i)=>taxMatches(n,side)?`<button type="button" class="tax-option" role="option" aria-selected="${value===n}" data-tax="${i}">${esc(display(n))}</button>`:'').join('')}<button type="button" class="tax-option" role="option" data-tax-other>${display("Egyéb")}</button></div></div>`;
+ return `<div class="tax"><input type="hidden" id="tax-value" value="${esc(value)}"><button type="button" class="tax-trigger${value?'':' is-placeholder'}" data-do="tax-open" aria-expanded="false"><span id="tax-label">${esc(value?display(value):display===taxDisplay?'Select Tax':'Tax kiválasztása')}</span><span aria-hidden="true">⌄</span></button><div class="tax-menu" hidden role="listbox" aria-label="Tax">${taxNames.map((n,i)=>taxMatches(n,side)?`<button type="button" class="tax-option" role="option" aria-selected="${value===n}" data-tax="${i}">${esc(display(n))}</button>`:'').join('')}<button type="button" class="tax-option" role="option" data-tax-other>${display("Egyéb")}</button></div></div>`;
 }
 const foot=(d,n)=>`<div class="row"><span class="r"></span><button data-do="close">Cancel</button><button class="main" data-do="${d}">${n}</button></div><p class="down" id="err"></p>`;
 const show=html=>{$('#form').innerHTML=html;if(!$('#form').open)$('#form').showModal()};
@@ -845,7 +850,7 @@ document.addEventListener('click',async e=>{
     $('#tax-value').value='Egyéb';$('#tax-label').textContent=$('#sd')?'Egyéb':taxDisplay('Egyéb');
     $('.tax-menu').hidden=true;$('.tax-preview').hidden=true;$('.tax-trigger').setAttribute('aria-expanded','false');$('.tax-trigger').focus();return;
   }
-  if(b.dataset.tax!==undefined){const n=taxNames[+b.dataset.tax];$('#tax-value').value=n;$('#tax-label').textContent=$('#sd')?n:taxDisplay(n);$('.tax-menu').hidden=true;$('.tax-preview').hidden=true;$('.tax-trigger').setAttribute('aria-expanded','false');$('.tax-trigger').focus();return}
+  if(b.dataset.tax!==undefined){const n=taxNames[+b.dataset.tax];$('#tax-value').value=n;$('#tax-label').textContent=$('#sd')?n:taxDisplay(n);$('.tax-trigger').classList.remove('is-placeholder');$('.tax-menu').hidden=true;$('.tax-preview').hidden=true;$('.tax-trigger').setAttribute('aria-expanded','false');$('.tax-trigger').focus();return}
   if(b.dataset.do==='tax-open'){const m=$('.tax-menu');m.hidden=!m.hidden;$('.tax-preview').hidden=true;b.setAttribute('aria-expanded',String(!m.hidden));return}
   if(b.dataset.do==='toggle-active'){const a=S.acc.find(a=>a.id===b.dataset.id);if(a){a.active=a.active===false;save();render()}return}
 
