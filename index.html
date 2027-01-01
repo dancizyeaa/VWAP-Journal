@@ -99,6 +99,10 @@ button.gold{background:#d9a520;border-color:#d9a520;color:#1b1503;font-weight:60
 .date-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}
 .account-state.active{color:var(--up);border-color:var(--up)}.account-state.inactive{color:var(--mut)}.power-toggle.active{color:var(--up)}.power-toggle.inactive{color:var(--mut)}.power-toggle:hover{border-color:currentColor}
 .account-status{display:flex;align-items:center;gap:8px;margin-top:8px}
+.calendar-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0}
+.calendar-stats>div{padding:5px 8px}
+.calendar-stats .mut{font-size:12px;white-space:normal}
+.calendar-stats b{font-size:16px;line-height:1.2}
 </style>
 </head>
 <body>
@@ -450,7 +454,7 @@ const ids=()=>filter==='funded'?S.acc.filter(a=>a.type==='FUNDED').map(a=>a.id):
 const sum=(t,set)=>t.fills.filter(f=>set.includes(f.a)).reduce((s,f)=>s+f.pnl,0);
 const key=t=>t.date+(t.open||'');
 const list=()=>{const set=ids();return S.tr.filter(t=>t.fills.some(f=>set.includes(f.a))).sort((a,b)=>key(a).localeCompare(key(b)))};
-const picker=()=>`<select id="filter" aria-label="Filter"><option value="all">All accounts</option>${tab==='dash'?'<option value="funded">All funded accounts</option><option value="eval">All eval accounts</option>':''}${S.grp.map(g=>`<option value="g${g.id}">Group: ${esc(g.name)}</option>`).join('')}${S.acc.map(a=>`<option value="a${a.id}">${esc(a.name)}</option>`).join('')}</select>`;
+const picker=()=>`<select id="filter" aria-label="Filter"><option value="all">All accounts</option>${(tab==='dash'||tab==='cal')?'<option value="funded">All funded accounts</option><option value="eval">All eval accounts</option>':''}${S.grp.map(g=>`<option value="g${g.id}">Group: ${esc(g.name)}</option>`).join('')}${S.acc.map(a=>`<option value="a${a.id}">${esc(a.name)}</option>`).join('')}</select>`;
 const defaultDash=()=>S.acc.some(a=>a.type==='FUNDED'&&a.active!==false)?'funded':'all';
 const I={grid:'<path d="M4 4h16v7H4zM4 13h16v7H4z"/>',list:'<path d="M4 6h16M4 12h16M4 18h16"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>'};
 const icon=k=>`<svg class="i" viewBox="0 0 24 24">${I[k]}</svg>`;
@@ -639,7 +643,7 @@ function calendar(){
   const agg=pre=>{const a=Object.keys(days).filter(d=>d.startsWith(pre));return {v:tot(a.map(d=>days[d].v)),d:a.length,n:tot(a.map(d=>days[d].n))}};
   const cur=agg(cview==='m'?cm:y+'-'),mon=i=>new Date(y,i,1).toLocaleDateString(LOC(),{month:'long'});
   const head=`<div class="row">${picker()}<button data-do="cprev" aria-label="Previous">‹</button><strong>${cview==='m'?mon(m-1)+' '+y:y}</strong><button data-do="cnext" aria-label="Next">›</button><button data-do="cnow">This month</button><span class="r"></span><div class="seg">${[['m','Monthly'],['y','Yearly']].map(([k,n])=>`<button data-do="cview" data-id="${k}" class="${cview===k?'on':''}">${n}</button>`).join('')}</div></div>
-  <div class="stats">${stat(cview==='m'?'Monthly P&L':'Yearly P&L',sign(cur.v),cls(cur.v))}${stat('Active days',cur.d)}${stat('Trades',cur.n)}</div>`;
+  <div class="stats calendar-stats">${stat(cview==='m'?'Monthly P&L':'Yearly P&L',sign(cur.v),cls(cur.v))}${stat('Active days',cur.d)}${stat('Trades',cur.n)}</div>`;
   if(cview==='y')return head+`<div class="months">${Array.from({length:12},(_,i)=>{const a=agg(`${y}-${String(i+1).padStart(2,'0')}`);return `<button class="cell ${cls(a.v)}" data-do="cmonth" data-id="${i+1}">${mon(i)}<span>${a.n?sign(a.v):'–'}</span><small>${a.n} trade${a.n===1?'':'s'}</small></button>`}).join('')}</div>`+breakdown(rows,set);
   const off=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate();let g='',wv=0,wd=0;
   for(let i=0;i<Math.ceil((off+len)/7)*7;i++){const n=i-off+1,d=days[`${cm}-${String(n).padStart(2,'0')}`];
@@ -777,7 +781,7 @@ document.addEventListener('click',async e=>{
   if(d==='logout'){await cq;await sb.auth.signOut();return location.reload()}
   if(d==='pickdir')return useDir(true);
   if(d==='reconnect')return useDir(false);
-  if(tb){tab=tb;filter=tb==='dash'?defaultDash():(tabFilters[tb]||'all');shown=30;return render()}
+  if(tb){tab=tb;filter=(tb==='dash'||tb==='cal')?defaultDash():(tabFilters[tb]||'all');shown=30;return render()}
   if(d==='delimg'){imgs.splice(+id,1);return prev()}
   if(d==='close')return $('#form').close();
   if(d==='newpay')return payForm();
